@@ -50,6 +50,8 @@ wrangler.toml
 
 # Exceptions: presentation HTML files are never credentials
 !presentations/*.html
+# Exception: pattern docs are prose, not credentials
+!agent-runtime/patterns/*.md
 
 # OAuth and API tokens
 *.token
