@@ -1,0 +1,10 @@
+# NO_CLAIM=1 mints a token without the claim, only for this test
+$ NO_CLAIM=1 EXTERNAL_SUBJECT=unused ./oauth-exchange.sh | jq -r .access_token > n.tok
+$ sql n.tok "SELECT current_oauth_custom_identity_claim()"
+| current_oauth_custom_identity_claim() |
+|---|
+| NULL |
+$ sql n.tok "$Q2"
+| resource_id | visible_rows | unmasked_margins |
+|---|---|---|
+# NULL = x is never TRUE, so the filter returns nothing. Never add IS NULL OR, coalesce or <=>.

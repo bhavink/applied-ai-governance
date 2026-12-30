@@ -1,0 +1,18 @@
+# Same IdP token, exchanged twice. Only client_id differs.
+$ curl -s https://<workspace-host>/oidc/v1/token \
+    -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+    -d subject_token="$IDP_TOKEN" \
+    -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
+    -d scope=sql | jq -r .access_token > user.tok
+$ sql user.tok "SELECT current_user()"
+alice@corp.example
+# no client_id: account federation maps the subject to the existing Databricks user
+$ curl -s https://<workspace-host>/oidc/v1/token \
+    -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+    -d client_id=<sp-application-id> \
+    -d subject_token="$IDP_TOKEN" \
+    -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
+    -d scope=sql | jq -r .access_token > sp.tok
+$ sql sp.tok "SELECT current_user()"
+<sp-application-id>
+# with client_id: the SP's federation policy matched, so the token is the service principal

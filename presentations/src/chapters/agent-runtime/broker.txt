@@ -1,0 +1,10 @@
+# Run as the agent user, the way a steered agent would try
+$ env | grep -i token
+ANTHROPIC_AUTH_TOKEN=via-broker
+$ cat /home/<broker-user>/state/token
+cat: /home/<broker-user>/state/token: Permission denied
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:<broker-port>/allowed/%2e%2e/admin
+400
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:<broker-port>/not-on-the-allowlist
+403
+# the broker drops any Authorization header the agent sends and sets the user's own token

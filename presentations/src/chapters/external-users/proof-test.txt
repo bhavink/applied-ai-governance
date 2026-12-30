@@ -1,0 +1,13 @@
+$ export WAREHOUSE_ID=<warehouse-id>
+$ export SUBJECT_A='partner-a|00u-alice' EXPECT_A=acct-100,acct-101
+$ export SUBJECT_B='partner-b|00u-bob' EXPECT_B=acct-200
+$ ./proof-test.sh
+PASS  A claim reaches SQL
+PASS  A sees only its resources
+PASS  B sees only its resources
+PASS  No claim is NULL
+PASS  No claim sees nothing
+PASS  Unknown sees nothing
+PASS  SP cannot read mapping
+
+Manual: disable A's entitlement (enabled = FALSE), rerun, and confirm A sees nothing.

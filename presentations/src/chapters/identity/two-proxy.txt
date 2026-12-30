@@ -1,0 +1,11 @@
+# App A (the user's browser session) calls App B, an MCP server on Databricks Apps
+# /whoami is a debug route you add to B: it echoes the proxy header and runs SELECT current_user()
+$ curl -s https://<app-b-host>/whoami -H "Authorization: Bearer $A_FORWARDED_TOKEN"
+{"x_forwarded_email": "alice@corp.example", "sql_current_user": "<app-b-sp-application-id>"}
+# B's proxy validated the call and replaced the token with B's own service principal. Nothing errored.
+# Fix, option 1: B filters explicitly on the proxy-verified caller and records it in app audit
+$ grep -n "owner_email = :caller" app_b/tools.py
+42:    "SELECT id, stage, amount FROM main.sales.records WHERE owner_email = :caller",
+# Fix, option 2: authorization disabled on a B that only apps can reach, so A's token passes through
+$ curl -s https://<app-b-internal-host>/whoami -H "Authorization: Bearer $A_FORWARDED_TOKEN"
+{"x_forwarded_email": "alice@corp.example", "sql_current_user": "alice@corp.example"}

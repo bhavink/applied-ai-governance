@@ -1,0 +1,15 @@
+# Before: the filter parameter had the same name as a column of the entitlement table
+#   AND e.resource_id = resource_id      -- resolves to e.resource_id = e.resource_id
+$ sql b.tok "SELECT DISTINCT resource_id FROM production.application.customer_resources"
+| resource_id |
+|---|
+| acct-100 |
+| acct-101 |
+| acct-200 |
+# Bob is entitled to acct-200 only, and saw every account
+# After: a distinct parameter name, qualified with the function name
+#   AND e.resource_id = can_read_external_resource.row_resource_id
+$ sql b.tok "SELECT DISTINCT resource_id FROM production.application.customer_resources"
+| resource_id |
+|---|
+| acct-200 |

@@ -205,6 +205,9 @@ Never accept "it worked when I tried it". Run [proof-test.sh](proof-test.sh) on 
 to the filter, the mapping job, the token code or the IdP setup, through the same token path
 production uses.
 
+On a demo workspace, [demo-seed.sql](demo-seed.sql) creates the table and the two subjects
+used below.
+
 ```bash
 WAREHOUSE_ID=<id> SUBJECT_A="acme|alice" EXPECT_A="acct-001,acct-002" \
 SUBJECT_B="globex|bob" EXPECT_B="acct-900" ./proof-test.sh

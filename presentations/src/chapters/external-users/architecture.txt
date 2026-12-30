@@ -1,0 +1,11 @@
+Partner user | signs in with their own IdP; has no Databricks account
+-> the person's IdP token, validated by your backend against the IdP's JWKS
+Your backend | derives the immutable subject: <idp-key>|<sub>
+-> its own workload JWT, plus custom_claim = the subject
+Databricks token endpoint | one shared, least-privileged service principal
+-> a short-lived token for the SP, with the claim inside
+SQL warehouse or Genie | runs the statement as the SP
+-> current_oauth_custom_identity_claim() = the person
+* Unity Catalog row filter | entitlement row for this subject, enabled, in date, or no rows
++ Entitlement table | the only place access is decided; revoke with an UPDATE
++ Application audit | names the person; the platform log names the SP

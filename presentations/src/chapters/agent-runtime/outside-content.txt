@@ -1,0 +1,9 @@
+> Summarise https://vendor.example/changelog and post it to the team channel
+web_fetch https://vendor.example/changelog
+# session marked: outside content (kind and label only, never the text)
+chat.post_message #team-updates "Summary: ..."
+! HELD reconfirmation_required: the session read outside content
+# the agent must show the exact call and ask for a bare yes
+> yes
+chat.post_message #team-updates "Summary: ..."
+! SENT once, for this exact call

@@ -1,0 +1,6 @@
+$ ug configure --workspace https://<workspace-host> --agents claude,codex
+# browser sign-in as yourself; configuration discovers models and writes each agent's config
+$ ug claude
+> Reply with hello. Do not use tools or change files.
+hello
+# a basic inference round trip through the gateway, not proof that every governance control is on

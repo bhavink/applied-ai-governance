@@ -1,0 +1,12 @@
+# Q2 from validation.sql, the same question for both people
+$ sql a.tok "$Q2"
+| resource_id | visible_rows | unmasked_margins |
+|---|---|---|
+| acct-100 | 42 | 42 |
+| acct-101 | 17 | 0 |
+# Alice is finance on acct-100 and viewer on acct-101, so margins show only on acct-100
+$ EXTERNAL_SUBJECT='partner-b|00u-bob' ./oauth-exchange.sh | jq -r .access_token > b.tok
+$ sql b.tok "$Q2"
+| resource_id | visible_rows | unmasked_margins |
+|---|---|---|
+| acct-200 | 31 | 0 |

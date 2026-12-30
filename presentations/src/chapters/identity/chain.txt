@@ -1,0 +1,9 @@
+Human user | signs in at the IdP: password, MFA, device policy
+-> ID token: iss, sub, aud = the client
+Agent client | CLI, IDE, chat surface
+-> user token, aud = the agent platform
+Agent runtime | plans, calls tools
+-> a token for the tool, aud = the tool server
+Tool server (MCP) | the choke point for scopes, grants and audit
+-> SQL as the user, or as the tool's SP plus a caller claim
+* Unity Catalog | row filters and column masks fire for the identity that arrives here

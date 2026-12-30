@@ -1,0 +1,9 @@
+| Gap | Why it stays | State |
+|---|---|---|
+| Web fetch exfiltration | Fetch runs outside the shell sandbox | Accepted: session mark plus write asks |
+| A domain allowlist is not full egress control | Everything sent to an allowed domain is admitted | Accepted |
+| Client identity by User-Agent | Only as strong as the sandbox that keeps the agent off the broker port | Accepted, sandbox named as the control |
+| Hooks that crash or time out | Upstream harnesses treat them as no decision | Accepted: the sandbox remains the wall |
+| Laptops without MDM | No machine-level enforcement of managed settings | Open |
+| Image signing | Digest-pinned and built in CI, not signed | Open |
+| Malformed kill file | Ignored, so nothing changes | Accepted by design |

@@ -1,0 +1,11 @@
+# The guard resolves what the shell will actually run before matching
+$ cat .en'v'
+! REFUSE credential file: the name is resolved the way the shell reads it
+$ env X=1 git push
+! REFUSE typed through a wrapper; run the plain form: git push
+$ git -C ../other-repo push
+! REFUSE global option before the subcommand; run the plain form: git push
+$ bash -c 'gh pr create --fill'
+! REFUSE command inside a shell string; run the plain form: gh pr create
+$ PIP_INDEX_URL=https://pkgs.example/simple pip install requests
+! REFUSE package registry override through the environment

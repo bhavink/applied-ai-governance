@@ -1,0 +1,33 @@
+{
+  "substitutions": {},
+  "banned": [
+    {
+      "name": "jwt",
+      "pattern": "eyJ[A-Za-z0-9_-]{10,}\\."
+    },
+    {
+      "name": "uuid",
+      "pattern": "(?i)\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b"
+    },
+    {
+      "name": "email outside example domains",
+      "pattern": "[A-Za-z0-9._%+-]+@(?![A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.example\\b|example\\.com\\b)[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+"
+    },
+    {
+      "name": "workspace or app host",
+      "pattern": "(?i)\\b(?!accounts\\.)[a-z0-9-]+\\.(?:cloud\\.databricks\\.com|azuredatabricks\\.net|gcp\\.databricks\\.com|databricksapps\\.com)\\b"
+    },
+    {
+      "name": "personal access token",
+      "pattern": "dapi[0-9a-f]{8,}"
+    },
+    {
+      "name": "aws access key",
+      "pattern": "\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b"
+    },
+    {
+      "name": "local path",
+      "pattern": "/Users/"
+    }
+  ]
+}

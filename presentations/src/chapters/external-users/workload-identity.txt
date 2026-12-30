@@ -1,0 +1,7 @@
+$ sql a.tok "SELECT current_user()"
+<shared-sp-application-id>
+$ sql b.tok "SELECT current_user()"
+<shared-sp-application-id>
+# Both people run as the same workload. That is the design, not a bug.
+# A row filter on current_user() would give every partner the same answer: all rows or none.
+# Per-person access keys on the claim and the entitlement table.

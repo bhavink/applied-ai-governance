@@ -1,0 +1,9 @@
+$ export DATABRICKS_HOST=https://<workspace-host>
+$ export DATABRICKS_SP_APPLICATION_ID=<shared-sp-application-id>
+$ export WORKLOAD_JWT=<backend-workload-jwt>
+# WORKLOAD_JWT is your backend's own token. The person's IdP token never goes to Databricks.
+$ EXTERNAL_SUBJECT='partner-a|00u-alice' ./oauth-exchange.sh | jq -r .access_token > a.tok
+$ sql a.tok "SELECT current_user() AS workload_identity, current_oauth_custom_identity_claim() AS external_subject"
+| workload_identity | external_subject |
+|---|---|
+| <shared-sp-application-id> | partner-a\|00u-alice |

@@ -90,10 +90,13 @@ commands at each one, checking the ALLOW / ASK / DENY verdict. It runs the polic
 directly, so it needs no live model and no approval prompts, and is fully deterministic.
 
 ```bash
-# In an environment that has Omnigent installed (the runtime under test):
-pip install -r requirements-dev.txt
+python3 -m venv .venv && . .venv/bin/activate
+pip install "omnigent[databricks]" -r requirements-dev.txt   # Omnigent is the runtime under test
 cd tests && pytest -v
 ```
+
+Last verified green against Omnigent 0.27.0. Rerun after every Omnigent upgrade: a built-in
+policy that changes its verdict shows up here as a failing test.
 
 `policy_harness.py` also runs standalone for a quick verdict table: `python tests/policy_harness.py`.
 

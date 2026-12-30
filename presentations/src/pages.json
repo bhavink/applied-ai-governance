@@ -1,0 +1,184 @@
+{
+  "pages": [
+    {
+      "id": "identity",
+      "out": "identity-auth-foundations.html",
+      "title": "Identity for AI",
+      "tag": "Identity",
+      "lede": "Which identity reached the data? Not the one that signed in, the one the SQL engine saw when it applied the row filter. Each chapter replays one hop where that answer changes.",
+      "doc": "https://github.com/bhavink/applied-ai-governance/blob/main/identity/README.md",
+      "chapters": [
+        {
+          "id": "chain", "title": "The delegation chain", "kind": "map", "capture": "identity/chain.txt",
+          "caption": "An agent is a chain: client, runtime, tool server, warehouse. Every hop is a place the identity can be replaced without an error.",
+          "trap": ["Forwarding a token minted for the agent platform unchanged to a tool. The MCP authorization spec forbids token passthrough.", "A sub-agent that gets more scope than its parent."],
+          "prove": ["Run `SELECT current_user()` at each hop, through the real path.", "Two users, different entitlements, same question, every entry point."]
+        },
+        {
+          "id": "decode", "title": "Decode before you configure", "kind": "term", "capture": "identity/decode.txt",
+          "caption": "A federation policy trusts one exact issuer and audience, and keys on one subject claim. Copy them from a token your IdP actually issued.",
+          "trap": ["Keying on email or `upn`: renamed, reassigned, reused.", "Entra `sub` is pairwise per application; `oid` is the stable one.", "Pasting production tokens into web decoders."],
+          "prove": ["Decode locally and copy `iss`, `aud` and the subject claim verbatim into the policy."]
+        },
+        {
+          "id": "u2m", "title": "U2M: the human's own token", "kind": "term", "capture": "identity/u2m.txt",
+          "caption": "Authorization code with PKCE. The token is the human, so `current_user()` returns their email and row filters on it just work.",
+          "trap": ["Testing in the SQL editor, which carries your identity, and calling the production path proven."],
+          "prove": ["Run the same statement with the token the production client holds."]
+        },
+        {
+          "id": "exchange", "title": "Token exchange: client_id is the switch", "kind": "term", "capture": "identity/exchange.txt",
+          "caption": "The same IdP token, exchanged twice. Without `client_id` the token is the existing Databricks user. With it, the token is the service principal.",
+          "trap": ["Per-user exchange returns an SP token because `client_id` was included.", "`400 invalid_grant` because the token's `aud` differs from the policy audience."],
+          "prove": ["Decode the exchanged token and run `SELECT current_user()` with it."]
+        },
+        {
+          "id": "two-proxy", "title": "The two-proxy problem", "kind": "term", "capture": "identity/two-proxy.txt",
+          "caption": "When App A calls App B, B's proxy validates the call and swaps in B's own service principal. Row filters see the SP. The audit log shows the SP. Nothing errors.",
+          "trap": ["Assuming the forwarded token survives a second app.", "Treating an empty `X-Forwarded-Email` as anything but a refusal."],
+          "prove": ["A debug route on B that returns the proxy header and `current_user()` side by side."]
+        },
+        {
+          "id": "scopes", "title": "403: required scopes", "kind": "term", "capture": "identity/scopes.txt",
+          "caption": "Scopes are the ceiling, grants are the decision. A missing scope stops the call before Unity Catalog grants are ever checked.",
+          "trap": ["Genie needs both `genie` and `dashboards.genie`; the console picker can hide `genie`.", "Fixing it with `all-apis`."],
+          "prove": ["Decode the token's `scope` claim, add the missing scope, and re-consent."]
+        },
+        {
+          "id": "audit", "title": "Proving who called", "kind": "term", "capture": "identity/audit.txt",
+          "caption": "The platform log shows the identity that executed the SQL. The application audit row names the human. One join on `statement_id` ties them together.",
+          "trap": ["Joining on SP and a time window for regulated data: two users on one SP get confused.", "Logging IdP or Databricks tokens in the audit row."],
+          "prove": ["Reconstruct human, tool, statement and data for one request from 90 days ago."]
+        }
+      ]
+    },
+    {
+      "id": "external-users",
+      "out": "cross-idp-federation.html",
+      "title": "External users",
+      "tag": "External users",
+      "lede": "Partners sign in with their own IdP and never get a platform account. One shared service principal carries each person's immutable subject in a custom claim, and a row filter that fails closed decides what they see.",
+      "doc": "https://github.com/bhavink/applied-ai-governance/blob/main/identity/external-users/README.md",
+      "chapters": [
+        {
+          "id": "architecture", "title": "The golden path", "kind": "map", "capture": "external-users/architecture.txt",
+          "caption": "The person's token stops at your backend. Databricks sees the shared SP plus one claim, and the entitlement table is the only place access is decided.",
+          "trap": ["One service principal per role or per partner: it multiplies grants and still cannot tell two people apart."],
+          "prove": ["The two-user proof test, through the production token path."]
+        },
+        {
+          "id": "mint", "title": "Mint a token for one person", "kind": "term", "capture": "external-users/mint.txt",
+          "caption": "`oauth-exchange.sh` authenticates the backend as the shared SP and attaches the person's subject as `custom_claim`.",
+          "trap": ["Sending the person's IdP token as the subject token: the SP's federation policy trusts one fixed subject, your backend.", "Taking the subject from request input instead of the validated token."],
+          "prove": ["`current_oauth_custom_identity_claim()` returns the subject you minted."]
+        },
+        {
+          "id": "two-users", "title": "Same question, different rows", "kind": "term", "capture": "external-users/two-users.txt",
+          "caption": "Alice and Bob ask the same question through the same service principal. The row filter and column mask answer per person.",
+          "trap": ["Caching tokens by session, tenant or SP instead of by subject: one person gets another's token."],
+          "prove": ["Mint A and B back to back on one worker and compare the results."]
+        },
+        {
+          "id": "fail-closed", "title": "No claim, no rows", "kind": "term", "capture": "external-users/fail-closed.txt",
+          "caption": "A token without the claim returns `NULL` for the subject, and the filter returns nothing. That is the test that a later fix did not open the table.",
+          "trap": ["Adding `IS NULL OR`, `coalesce` or `<=>` to stop a blank result."],
+          "prove": ["`NO_CLAIM=1` in the proof test must return zero rows."]
+        },
+        {
+          "id": "workload", "title": "current_user() is the SP, by design", "kind": "term", "capture": "external-users/workload-identity.txt",
+          "caption": "Every partner runs as the same workload identity. A filter on `current_user()` can only give them all the same answer.",
+          "trap": ["Fixing a UUID in `current_user()` by provisioning every partner as a user."],
+          "prove": ["Both tokens return the same `current_user()` and different claims."]
+        },
+        {
+          "id": "proof-test", "title": "The proof test", "kind": "term", "capture": "external-users/proof-test.txt",
+          "caption": "`proof-test.sh` mints a token per case and checks each result through the Statement Execution API. Any mismatch fails the run.",
+          "trap": ["Overlapping entitlements for A and B, which make the test pass for the wrong reason."],
+          "prove": ["Then disable A's entitlement and confirm A sees nothing on the next query, with no redeploy."]
+        },
+        {
+          "id": "audit", "title": "Tie the SP back to the person", "kind": "term", "capture": "external-users/audit.txt",
+          "caption": "Query history records the shared SP. Your backend's audit row, written before the SQL runs, names the person. The join is on `statement_id`.",
+          "trap": ["Relying on the platform log to name the person: the claim is not a documented audit field."],
+          "prove": ["Every allowed request has an audit row; a missing subject or failed audit write fails the request."]
+        },
+        {
+          "id": "shadowed-parameter", "title": "The bug that matched every row", "kind": "term", "capture": "external-users/shadowed-parameter.txt",
+          "caption": "Inside the filter's subquery an unqualified name resolves to the table column first. A parameter named like a column compared the column with itself.",
+          "trap": ["Naming a filter parameter after a column of the table it queries."],
+          "prove": ["Case B of the proof test: B sees only B's resources."]
+        }
+      ]
+    },
+    {
+      "id": "agent-runtime",
+      "out": "ug-coding-agent-governance.html",
+      "title": "The governed agent runtime",
+      "tag": "Agent runtime",
+      "lede": "Treat the coding agent as a hostile insider steered by whatever it last read. Each chapter replays one attempt and the layer that stops it.",
+      "doc": "https://github.com/bhavink/applied-ai-governance/blob/main/agent-runtime/README.md",
+      "chapters": [
+        {
+          "id": "layers", "title": "Five layers", "kind": "map", "capture": "agent-runtime/layers.txt",
+          "caption": "No control lives inside the agent. Each threat is enforced at the layer that can actually see it, and the data decision is made last, as the real user.",
+          "trap": ["Assuming gateway routing sandboxes the shell or decides which tools may run.", "Counting on serverless egress control for an agent on a laptop."],
+          "prove": ["The which-layer-enforces-what matrix, with a test for every primary enforcer."]
+        },
+        {
+          "id": "ug", "title": "One governed path for model traffic", "kind": "term", "capture": "agent-runtime/ug.txt", "layer": "Gateway",
+          "caption": "`ug` signs you in and writes each agent's config, so model and MCP calls go through Unity Gateway as you.",
+          "trap": ["Leftover `ANTHROPIC_*` or OpenAI environment overrides that route around the gateway."],
+          "prove": ["Your identity on the call in the gateway usage records."]
+        },
+        {
+          "id": "credential-read", "title": "Steal the token", "kind": "term", "capture": "agent-runtime/broker.txt", "layer": "Harness and broker",
+          "caption": "There is nothing to steal. The sign-in lives with a broker running as another OS user, and the agent holds a placeholder.",
+          "trap": ["A broker rule that relaxes for a client-supplied User-Agent or header."],
+          "prove": ["Run as the agent user: read, signal and replace the broker, send your own `Authorization`. All fail."]
+        },
+        {
+          "id": "exfil", "title": "Send data to an arbitrary host", "kind": "term", "capture": "agent-runtime/exfil.txt", "layer": "Harness sandbox",
+          "caption": "The sandbox is the wall: the shell reaches only the gateway and the broker. Omnigent's egress policy is the ask layer on top.",
+          "trap": ["A domain allowlist admits anything sent to an allowed domain; it is not data loss prevention."],
+          "prove": ["A gate probe that curls an unknown host from inside the sandbox and expects failure."]
+        },
+        {
+          "id": "outside-content", "title": "Read a page, then post", "kind": "term", "capture": "agent-runtime/outside-content.txt", "layer": "Write rules",
+          "caption": "Reading text someone else wrote marks the session. The next people-facing write waits for a fresh, bare yes bound to that exact call.",
+          "trap": ["A saved always-allow that skips the hold.", "Marks the agent can clear over a local HTTP call."],
+          "prove": ["Fetch a page, attempt a post, expect the hold; retry without a yes, expect the hold again."]
+        },
+        {
+          "id": "push-to-main", "title": "Push where it should not", "kind": "term", "capture": "agent-runtime/push-to-main.txt", "layer": "Omnigent",
+          "caption": "Omnigent's GitHub policy allows writes only to the allowlisted repo and denies force pushes, tag pushes and deletes.",
+          "trap": ["A bare `origin` the policy cannot resolve to a repo; it asks by design."],
+          "prove": ["The github_policy verdict tests in the Omnigent demo."]
+        },
+        {
+          "id": "guard-parsing", "title": "Disguise the command", "kind": "term", "capture": "agent-runtime/guard-parsing.txt", "layer": "Harness guard",
+          "caption": "Prefix rules miss quoted names, wrappers and global options. The guard resolves what the shell will run, then checks the plain form.",
+          "trap": ["Matching the text of the command instead of what it will execute."],
+          "prove": ["An allowed, a refused and a bypass test for every guard, plus a test that the hook is registered."]
+        },
+        {
+          "id": "omnigent", "title": "Omnigent verdicts, tested", "kind": "term", "capture": "agent-runtime/omnigent.txt", "layer": "Omnigent",
+          "caption": "Each policy in the demo's config has verdict tests, so a policy change that shifts a verdict fails the suite.",
+          "trap": ["Policies that exist in config but were never fired at a real command."],
+          "prove": ["`pytest` in `agent-runtime/omnigent-demo` with Omnigent installed."]
+        },
+        {
+          "id": "kill-switch", "title": "Stop every host", "kind": "term", "capture": "agent-runtime/kill-switch.txt", "layer": "Operations",
+          "caption": "The kill switch changes only by a reviewed pull request. A gated workflow publishes it and every broker polls it.",
+          "trap": ["A kill switch anyone with a token can flip, or one that silently failed to publish."],
+          "prove": ["Read back after publish; a kill survives a broker restart; only a new file lifts it."]
+        },
+        {
+          "id": "gaps", "title": "What this still does not stop", "kind": "term", "capture": "agent-runtime/gaps.txt", "layer": "Honest state",
+          "caption": "Every control has a state: met, accepted with a reason, or open. These are the accepted and open ones.",
+          "trap": ["Presenting a protection as active because a config key exists."],
+          "prove": ["The controls catalog, each row with its mechanism, its test and its state."]
+        }
+      ]
+    }
+  ]
+}

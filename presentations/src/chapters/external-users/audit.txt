@@ -1,0 +1,7 @@
+# Your backend wrote one row per call before the SQL ran; join it to query history on statement_id
+$ sql auditor.tok "$PERSON_HISTORY"
+| external_subject | request_id | statement_id | executed_as | execution_status |
+|---|---|---|---|---|
+| partner-a\|00u-alice | <request-id-1> | <statement-id-1> | <shared-sp-application-id> | FINISHED |
+| partner-a\|00u-alice | <request-id-2> | <statement-id-2> | <shared-sp-application-id> | FINISHED |
+# statement_text shows <REDACTED> unless the reader is an account admin or in databricks_pii_access

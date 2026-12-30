@@ -1,0 +1,10 @@
+$ curl -s -o resp.json -w '%{http_code}\n' -X POST \
+    https://<workspace-host>/api/2.0/genie/spaces/<space-id>/start-conversation \
+    -H "Authorization: Bearer $TOKEN" -d '{"content": "Top accounts by revenue"}'
+403
+$ grep -o 'required scopes' resp.json
+required scopes
+# the token was stopped before Unity Catalog grants were ever checked
+$ cut -d. -f2 <<<"$TOKEN" | tr '_-' '/+' | base64 -d 2>/dev/null | jq -r .scope
+sql dashboards.genie
+# fix: add both genie and dashboards.genie in user authorization, then sign in again so the user re-consents

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__TITLE__: Applied AI Governance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --white:#ffffff; --ink:#1a1a1a; --muted:#444444; --rule:#d6d6d6; --red:#cc3311;
+        --font:'Space Grotesk', system-ui, sans-serif; --mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+* { margin:0; padding:0; box-sizing:border-box; border-radius:0; }
+html, body { background:var(--white); color:var(--ink); font:15px/1.55 var(--font); -webkit-font-smoothing:antialiased; }
+a { color:var(--ink); }
+.wrap { max-width:1360px; margin:0 auto; padding:28px 32px 40px; }
+header { display:grid; grid-template-columns:1fr auto; gap:24px; align-items:end; padding-bottom:18px; border-bottom:1px solid var(--ink); }
+.back { font-size:13px; color:var(--muted); text-decoration:none; }
+.back:hover { color:var(--ink); text-decoration:underline; }
+h1 { font-size:36px; font-weight:700; letter-spacing:-0.03em; line-height:1.05; margin-top:14px; }
+h1 .dot { color:var(--red); }
+.lede { color:var(--muted); margin-top:8px; max-width:760px; }
+.tag { display:inline-block; font-size:10.5px; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; border:1px solid var(--rule); padding:2px 7px; color:var(--ink); white-space:nowrap; }
+.doclink { font-size:13px; border:1px solid var(--ink); padding:7px 13px; text-decoration:none; white-space:nowrap; }
+.doclink:hover { background:var(--ink); color:var(--white); }
+.main { display:grid; grid-template-columns:270px 1fr; gap:28px; margin-top:22px; }
+.steps { border-top:1px solid var(--ink); align-self:start; }
+.steps button { all:unset; box-sizing:border-box; display:block; width:100%; padding:10px 12px; border-bottom:1px solid var(--rule); border-left:3px solid transparent; cursor:pointer; font-size:14px; }
+.steps button:hover { text-decoration:underline; }
+.steps button[aria-current="true"] { border-left-color:var(--red); font-weight:700; }
+.steps button:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+.stage { border:1px solid var(--ink); display:flex; flex-direction:column; min-width:0; }
+.bar { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:9px 16px; border-bottom:1px solid var(--ink); font-size:12.5px; color:var(--muted); }
+.bar .l { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.prog { height:2px; background:var(--rule); } .prog i { display:block; height:2px; width:0; background:var(--ink); transition:width .25s linear; }
+.screen { height:460px; overflow:auto; padding:22px 26px; }
+h2 { font-size:22px; font-weight:700; letter-spacing:-0.01em; margin-bottom:14px; }
+.ev { opacity:0; transition:opacity .35s; } .ev.on { opacity:1; }
+.cmd, .out, .note, .you, .verdict { font:13px/1.65 var(--mono); white-space:pre-wrap; word-break:break-word; }
+.cmd { color:var(--ink); font-weight:700; margin-top:10px; } .cmd.cont { margin-top:0; padding-left:2ch; }
+.cmd::before { content:"$ "; color:var(--muted); font-weight:400; } .cmd.cont::before { content:""; }
+.out { color:var(--muted); }
+.note { color:var(--muted); font-family:var(--font); font-size:13.5px; margin-top:8px; padding-left:10px; border-left:1px solid var(--rule); }
+.you { color:var(--ink); margin-top:10px; padding:6px 10px; border:1px solid var(--rule); width:max-content; max-width:100%; }
+.you::before { content:"> "; color:var(--muted); }
+.verdict { display:flex; gap:10px; align-items:baseline; margin-top:6px; color:var(--ink); }
+.verdict b { font:500 10.5px var(--font); letter-spacing:0.12em; text-transform:uppercase; border:1px solid var(--ink); padding:1px 6px; min-width:64px; text-align:center; }
+table { border-collapse:collapse; margin:8px 0 4px; font:12.5px/1.5 var(--mono); }
+th, td { border:1px solid var(--rule); padding:5px 10px; text-align:left; vertical-align:top; }
+th { font-family:var(--font); font-weight:700; font-size:12.5px; border-bottom:1px solid var(--ink); }
+.zero { font:12.5px var(--mono); color:var(--muted); }
+.map { display:flex; flex-direction:column; align-items:flex-start; max-width:620px; }
+.node { border:1px solid var(--ink); padding:7px 12px; width:100%; }
+.node.mark { border-color:var(--red); }
+.node b { font-size:14.5px; margin-right:8px; } .node span { color:var(--muted); font-size:13px; }
+.arrow { padding:3px 0 3px 22px; margin-left:22px; border-left:1px solid var(--ink); font-size:12.5px; color:var(--muted); }
+.side { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0; margin-top:18px; border-top:1px solid var(--rule); width:100%; max-width:620px; }
+.side .node { border:0; border-bottom:1px solid var(--rule); padding:10px 0; }
+.cap { padding:12px 16px; border-top:1px solid var(--ink); font-size:15px; }
+.panels { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--rule); }
+.panels > div { padding:10px 16px 12px; } .panels > div + div { border-left:1px solid var(--rule); }
+.k { font-size:10.5px; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+.panels ul { padding-left:16px; font-size:13.5px; } .panels li + li { margin-top:3px; }
+.panels code, .cap code { font:12.5px var(--mono); }
+.ctl { display:flex; gap:8px; align-items:center; padding:9px 16px; border-top:1px solid var(--rule); font-size:12.5px; color:var(--muted); flex-wrap:wrap; }
+.ctl .sp { flex:1; }
+button.b { font:500 13px var(--font); border:1px solid var(--ink); background:var(--white); color:var(--ink); padding:6px 14px; cursor:pointer; }
+button.b.primary { background:var(--ink); color:var(--white); }
+button.b:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+footer { margin-top:28px; padding-top:12px; border-top:1px solid var(--rule); font-size:12.5px; color:var(--muted); }
+@media (max-width:860px) { .main { grid-template-columns:1fr; } header { grid-template-columns:1fr; } .panels { grid-template-columns:1fr; } .panels > div + div { border-left:0; border-top:1px solid var(--rule); } .screen { height:auto; min-height:320px; } }
+@media (prefers-reduced-motion:reduce) { .ev { transition:none; } .prog i { transition:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <a class="back" href="./">&larr; Presentations</a>
+      <h1 id="title"></h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <a class="doclink" id="doc" target="_blank" rel="noopener">Reference doc</a>
+  </header>
+  <div class="main">
+    <nav class="steps" id="steps" aria-label="Chapters"></nav>
+    <section class="stage" aria-label="Replay">
+      <div class="bar"><div class="l"><span class="tag">Replay, values replaced</span><span class="tag" id="layer"></span></div><span id="pos"></span></div>
+      <div class="prog"><i id="prog"></i></div>
+      <div class="screen" id="screen"></div>
+      <div class="cap" id="cap" aria-live="polite"></div>
+      <div class="panels"><div><div class="k">The trap</div><ul id="trap"></ul></div><div><div class="k">How you prove it</div><ul id="prove"></ul></div></div>
+      <div class="ctl"><button class="b primary" id="play">Play</button><button class="b" id="prev">Back</button><button class="b" id="next">Next</button><span class="sp"></span><label><input type="checkbox" id="auto" checked> Play the next one</label></div>
+    </section>
+  </div>
+  <footer>Replays are written in the shape of real runs with hosts, IDs and people replaced by placeholders. Arrow keys move between chapters; space plays or pauses.</footer>
+</div>
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let i = 0, playing = false, timers = [];
+
+$("title").innerHTML = esc(D.title) + '<span class="dot">.</span>';
+$("lede").textContent = D.lede;
+$("doc").href = D.doc;
+
+function steps() {
+  $("steps").innerHTML = D.chapters.map((c, k) =>
+    `<button data-k="${k}" ${k === i ? 'aria-current="true"' : ""}>${esc(c.title)}</button>`).join("");
+  document.querySelectorAll("#steps button").forEach(b => b.onclick = () => { stop(); show(+b.dataset.k, false); });
+}
+
+function renderEvent(e) {
+  if (e.k === "table") {
+    const head = `<tr>${e.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr>`;
+    const rows = e.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+    return `<div class="ev"><table>${head}${rows}</table>${e.rows.length ? "" : '<div class="zero">0 rows</div>'}</div>`;
+  }
+  if (e.k === "verdict") return `<div class="ev verdict"><b>${esc(e.v)}</b><span>${esc(e.t)}</span></div>`;
+  const cls = e.k === "cmd" && e.cont ? "cmd cont" : e.k;
+  return `<div class="ev ${cls}">${esc(e.t) || "&nbsp;"}</div>`;
+}
+
+function renderMap(m) {
+  const node = n => `<div class="ev node${n.mark ? " mark" : ""}"><b>${esc(n.label)}</b>${n.detail ? `<span>${esc(n.detail)}</span>` : ""}</div>`;
+  const chain = m.nodes.map((n, k) => (k && n.arrow ? `<div class="ev arrow">${esc(n.arrow)}</div>` : "") + node(n)).join("");
+  const side = m.side.length ? `<div class="side">${m.side.map(node).join("")}</div>` : "";
+  return `<div class="map">${chain}</div>${side}`;
+}
+
+function show(k, animate) {
+  timers.forEach(clearTimeout); timers = [];
+  i = Math.max(0, Math.min(k, D.chapters.length - 1));
+  const c = D.chapters[i];
+  steps();
+  history.replaceState(null, "", "#" + c.id);
+  $("pos").textContent = `${i + 1} / ${D.chapters.length}`;
+  $("layer").textContent = c.layer || D.tag;
+  $("cap").innerHTML = inline(c.caption);
+  $("trap").innerHTML = (c.trap || []).map(t => `<li>${inline(t)}</li>`).join("");
+  $("prove").innerHTML = (c.prove || []).map(t => `<li>${inline(t)}</li>`).join("");
+  $("screen").innerHTML = `<h2>${esc(c.title)}</h2>` + (c.kind === "map" ? renderMap(c.map) : c.ev.map(renderEvent).join(""));
+  $("screen").scrollTop = 0;
+  const items = [...$("screen").querySelectorAll(".ev")];
+  $("prog").style.width = "0";
+  if (!animate || still) {
+    items.forEach(el => el.classList.add("on"));
+    $("prog").style.width = "100%";
+    if (animate && playing) next(2500);
+    return;
+  }
+  let t = 150;
+  items.forEach((el, n) => {
+    const d = el.classList.contains("cmd") && !el.classList.contains("cont") ? 750
+            : el.classList.contains("node") ? 550 : el.querySelector("table") ? 450 : 200;
+    t += d;
+    timers.push(setTimeout(() => {
+      el.classList.add("on");
+      $("prog").style.width = (100 * (n + 1) / items.length) + "%";
+      const box = $("screen"), low = el.offsetTop + el.offsetHeight - box.clientHeight + 24;
+      if (low > box.scrollTop) box.scrollTo({ top: low, behavior: "smooth" });
+    }, t));
+  });
+  timers.push(setTimeout(() => next(3500), t));
+}
+
+function next(wait) {
+  if (!playing) return;
+  if (!$("auto").checked || i >= D.chapters.length - 1) { stop(); return; }
+  timers.push(setTimeout(() => show(i + 1, true), wait));
+}
+function play() { playing = true; $("play").textContent = "Pause"; show(i, true); }
+function stop() { playing = false; $("play").textContent = "Play"; }
+
+$("play").onclick = () => playing ? (stop(), timers.forEach(clearTimeout), show(i, false)) : play();
+$("next").onclick = () => show(i + 1, playing);
+$("prev").onclick = () => show(i - 1, playing);
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input")) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); show(i + 1, playing); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); show(i - 1, playing); }
+  else if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); $("play").click(); }
+});
+const fromHash = () => Math.max(0, D.chapters.findIndex(c => "#" + c.id === location.hash));
+window.addEventListener("hashchange", () => { const k = fromHash(); if (k !== i) { stop(); show(k, false); } });
+show(fromHash(), false);
+</script>
+</body>
+</html>

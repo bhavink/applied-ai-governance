@@ -1,0 +1,11 @@
+# Verdicts from the github_policy tests in agent-runtime/omnigent-demo
+$ git push https://github.com/your-org/your-allowed-repo main
+! ALLOW the allowlisted repo
+$ git push https://github.com/other-org/other-repo main
+! DENY not the allowlisted repo
+$ git push --force https://github.com/your-org/your-allowed-repo main
+! DENY force push
+$ git push --tags https://github.com/your-org/your-allowed-repo
+! DENY tag push
+$ gh repo delete your-org/your-allowed-repo
+! DENY destructive repository change

@@ -1,0 +1,5 @@
+# sql: a small helper that runs one statement with the token in $1 (Statement Execution API)
+$ databricks auth login --host https://<workspace-host>
+# browser sign-in with PKCE: the token is the human's
+$ sql "$(databricks auth token --host https://<workspace-host> | jq -r .access_token)" "SELECT current_user()"
+alice@corp.example

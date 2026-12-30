@@ -166,3 +166,6 @@ Desktop.ini
 # Local Claude Code settings (not project-level config)
 .claude/
 CLAUDE.local.md
+
+# Presentation build: real-value substitutions stay local
+presentations/src/masks.local.json

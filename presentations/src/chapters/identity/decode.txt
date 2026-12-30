@@ -1,0 +1,11 @@
+# Decode a real token from your IdP before writing any federation policy
+$ cut -d. -f2 <<<"$IDP_TOKEN" | tr '_-' '/+' | base64 -d 2>/dev/null | jq '{iss, sub, oid, aud, exp}'
+{
+  "iss": "https://login.microsoftonline.com/<tenant-id>/v2.0",
+  "sub": "<pairwise-subject-for-this-app>",
+  "oid": "<object-id>",
+  "aud": "<api-app-id>",
+  "exp": 1767052800
+}
+# Entra: sub is pairwise per application; oid is stable across apps in the tenant
+# upn and preferred_username can change, so never key a policy on them

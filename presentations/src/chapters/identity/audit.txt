@@ -1,0 +1,8 @@
+# One application audit row per tool call, joined to query history on statement_id
+$ sql admin.tok "$CORRELATE"
+| caller | caller_kind | tool_name | decision | executing_identity | match_kind |
+|---|---|---|---|---|---|
+| alice@corp.example | native_user | lookup_customer | allowed | <app-b-sp-application-id> | exact |
+| bob@corp.example | native_user | lookup_customer | denied | | exact |
+| ops-pipeline | workload | refresh_scores | allowed | <pipeline-sp-application-id> | window |
+# the platform recorded the SP; the app record names the human; the join is exact when statement_id was stored

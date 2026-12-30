@@ -1,0 +1,7 @@
+$ git diff main -- policy.json
++  "kill": {"scope": "below 1.4.0", "reason": "a broken release deletes skills on upgrade", "issue": "<link>"}
+# reviewed and squash-merged; the publish workflow waits for an environment approval
+# it signs in with OIDC as a principal that can only write the control file, publishes, reads back, compares
+# within one poll interval, every broker on an affected host:
+! REFUSE model, MCP and git calls: kill switch active (below 1.4.0)
+# a malformed control file is ignored by design, so a bad publish cannot stop or restart every host

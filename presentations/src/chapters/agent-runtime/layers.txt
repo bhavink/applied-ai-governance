@@ -1,0 +1,11 @@
+User | at a terminal or in a browser
+-> prompt
+Harness: Claude Code or Codex | native sandbox, permissions, hooks, root-owned managed settings
+-> every tool call and shell command
+Omnigent policies | ALLOW, ASK or DENY, with session state
+-> model and MCP calls as the user
+Unity Gateway | permissions, rate limits, budgets, usage records
+-> SQL and tool calls under the user's identity
+* Unity Catalog | grants, row filters, column masks, USE CONNECTION
++ Network | sandbox allowlist on the host; serverless egress control and Private Network Gateway on Databricks serverless only
++ Credential broker | holds the sign-in in a separate OS user; the agent holds a placeholder
