@@ -1,328 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Presentations: Applied AI Governance</title>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-:root {
-    --bg: #ffffff;
-    --surface: #f8f8f8;
-    --border: #e5e5e5;
-    --ink: #1a1a1a;
-    --muted: #666666;
-    --red: #cc3311;
-    --red-bg: rgba(204,51,17,0.06);
-    --green: #16a34a;
-    --blue: #1d4ed8;
-    --font: 'Space Grotesk', system-ui, sans-serif;
-}
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-    font-family: var(--font);
-    background: var(--bg);
-    color: var(--ink);
-    line-height: 1.6;
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
-}
-.container { max-width: 900px; margin: 0 auto; padding: clamp(2rem, 5vw, 4rem); }
-
-/* Header */
-.back { display: inline-block; color: var(--muted); text-decoration: none; font-size: 0.85rem; margin-bottom: 1.5rem; }
-.back:hover { color: var(--red); }
-h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
-h1 span { color: var(--red); }
-.subtitle { color: var(--muted); font-size: 1.05rem; margin-top: 8px; }
-.red-line { width: 60px; height: 3px; background: var(--red); margin-top: 16px; }
-
-/* Cards */
-.deck-grid { display: flex; flex-direction: column; gap: 16px; margin-top: 2rem; }
-.deck-card {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 16px;
-    padding: 20px 24px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    text-decoration: none;
-    color: var(--ink);
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-.deck-card:hover {
-    border-color: var(--red);
-    box-shadow: 0 2px 12px rgba(204,51,17,0.08);
-}
-.deck-card.entry { border-left: 3px solid var(--red); }
-.deck-body h3 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; }
-.deck-body p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
-.deck-meta { text-align: right; white-space: nowrap; }
-.badge {
-    display: inline-block;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 3px 8px;
-    border-radius: 3px;
-}
-.badge-entry { background: var(--red-bg); color: var(--red); }
-.badge-tech { background: rgba(29,78,216,0.08); color: var(--blue); }
-.slide-count { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
-
-/* Section headers */
-.section-label {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--red);
-    font-weight: 600;
-    margin-top: 2.5rem;
-    margin-bottom: 8px;
-}
-
-/* Footer */
-.footer {
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.8rem;
-    color: var(--muted);
-}
-.footer a { color: var(--red); text-decoration: none; }
-.footer a:hover { text-decoration: underline; }
-
-@media (max-width: 600px) {
-    .deck-card { grid-template-columns: 1fr; }
-    .deck-meta { display: none; }
-}
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presentations: Applied AI Governance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --white:#ffffff; --ink:#1a1a1a; --muted:#444444; --rule:#d6d6d6; --red:#cc3311; }
+* { margin:0; padding:0; box-sizing:border-box; border-radius:0; }
+body { font-family:'Space Grotesk', system-ui, sans-serif; background:var(--white); color:var(--ink); line-height:1.55; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:960px; margin:0 auto; padding:64px 32px; }
+a { color:var(--ink); }
+.back { font-size:14px; color:var(--muted); text-decoration:none; }
+.back:hover { color:var(--red); }
+h1 { font-size:44px; font-weight:700; letter-spacing:-0.03em; line-height:1.05; margin-top:32px; }
+h1 .dot { color:var(--red); }
+.lede { font-size:18px; color:var(--muted); margin-top:16px; max-width:640px; }
+.list { margin-top:48px; border-top:1px solid var(--ink); }
+.row { display:grid; grid-template-columns:120px 1fr; gap:24px; padding:24px 0; border-bottom:1px solid var(--rule); text-decoration:none; color:var(--ink); }
+.row:hover h2 { color:var(--red); }
+.tag { font-size:11px; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; border:1px solid var(--rule); padding:3px 8px; align-self:start; justify-self:start; }
+h2 { font-size:22px; font-weight:700; letter-spacing:-0.01em; }
+.row p { font-size:15px; color:var(--muted); margin-top:6px; }
+.doc { font-size:14px; margin-top:10px; color:var(--ink); }
+footer { margin-top:64px; padding-top:16px; border-top:1px solid var(--rule); font-size:13px; color:var(--muted); }
+footer a { color:var(--muted); }
+@media (max-width:640px) { .row { grid-template-columns:1fr; gap:8px; } h1 { font-size:34px; } }
+</style>
 </head>
 <body>
-<div class="container">
+<div class="wrap">
+  <a class="back" href="../">&larr; Applied AI Governance</a>
+  <h1>Presentations<span class="dot">.</span></h1>
+  <p class="lede">One deck per area. Each deck is the talk version of its reference doc, and every demo in it is runnable from the repository.</p>
 
-    <a href="../" class="back">&larr; Back to Applied AI Governance</a>
+  <div class="list">
+    <a class="row" href="identity-auth-foundations.html">
+      <span class="tag">Identity</span>
+      <div>
+        <h2>Identity for AI, from first principles</h2>
+        <p>What an IdP asserts, the OAuth grants that matter (U2M, M2M, token exchange, workload federation), and whose identity reaches the data when an agent is the caller.</p>
+      </div>
+    </a>
+    <a class="row" href="cross-idp-federation.html">
+      <span class="tag">External users</span>
+      <div>
+        <h2>External users without platform accounts</h2>
+        <p>Your own IdP, token exchange, one shared service principal, an immutable custom identity claim, and a deny-by-default Unity Catalog row filter.</p>
+      </div>
+    </a>
+    <a class="row" href="ug-coding-agent-governance.html">
+      <span class="tag">Agent runtime</span>
+      <div>
+        <h2>The governed agent runtime</h2>
+        <p>Treat the coding agent as a hostile insider. Harness-native controls, Omnigent policies, Unity Gateway, egress control and Unity Catalog, each layer enforcing what it is best placed to enforce.</p>
+      </div>
+    </a>
+  </div>
 
-    <h1>Presentation <span>Decks</span></h1>
-    <p class="subtitle">Slide decks covering identity, claim-based external-user authorization, orchestration, Unity Catalog governance, agent cost governance, and well-architected deployments on Databricks.</p>
-    <div class="red-line"></div>
-
-    <!-- The Challenge -->
-    <div style="margin-top:2.5rem;max-width:800px">
-        <div class="section-label">The Challenge</div>
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:clamp(1.2rem,2.5vw,2rem);border-left:4px solid var(--red)">
-            <p style="font-size:1.05rem;line-height:1.7;margin-bottom:12px">Your organization needs an AI platform where <strong>business users ask questions in plain English</strong> and get governed answers from live data. Where <strong>knowledge workers search across documents and institutional memory</strong> using natural language. Where <strong>multiple AI agents collaborate</strong> (one retrieves data, another reasons over it, a third takes action), all coordinated by a supervisor. And where a <strong>tool layer connects these agents</strong> to your data, APIs, and business logic.</p>
-            <p style="font-size:1.05rem;line-height:1.7;margin-bottom:12px">Internal teams will use it daily. But the harder ask is already on the table: <strong>partners, customers, and regulated subsidiaries</strong> need the same capabilities, through their own portals, authenticated by their own identity providers, without ever getting accounts on your platform.</p>
-            <p style="font-size:1.05rem;line-height:1.7;font-weight:600">Same data. Same AI capabilities. Same governance guarantees. Two completely different identity worlds.</p>
-        </div>
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:clamp(1rem,2vw,1.5rem);margin-top:12px;border-left:4px solid var(--ink)">
-            <p style="font-size:0.92rem;line-height:1.7"><strong>On Databricks</strong>, this means <strong>Genie Agents</strong> for natural language analytics, <strong>Vector Search</strong> for knowledge retrieval, <strong>Agent Bricks</strong> for multi-agent orchestration, <strong>MCP servers</strong> for tool governance, <strong>UC HTTP Connections</strong> for governed external service access, <strong>Unity Catalog</strong> for data access control, and <strong>AI Gateway</strong> for model traffic management. The decks below show you how to govern all of it.</p>
-        </div>
-    </div>
-
-    <div class="section-label">Start Here</div>
-
-    <div class="deck-grid">
-        <a href="ai-governance-complete.html" class="deck-card entry">
-            <div class="deck-body">
-                <h3>AI Governance on Databricks — Overview</h3>
-                <p>The governance model at a glance: one auth layer, three token paths, seven enforcement layers, and a map to the deeper decks below.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-entry">Entry Point</span>
-                <div class="slide-count">10 slides</div>
-            </div>
-        </a>
-    </div>
-
-    <div class="section-label">Identity &amp; Access Foundations</div>
-
-    <div class="deck-grid">
-        <a href="unity-ai-gateway.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Unity AI Gateway</h3>
-                <p>The single control plane for AI traffic: routing, rate limits, guardrails, spend caps, and MCP Services.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-            </div>
-        </a>
-
-        <a href="identity-auth-foundations.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Identity &amp; Authentication Foundations</h3>
-                <p>U2M, OBO, and M2M token paths, and how Unity Catalog acts as the single authorization boundary regardless of path.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-            </div>
-        </a>
-
-        <a href="authorization-by-resource.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Authorization by Resource Type</h3>
-                <p>How authorization differs across Genie Agents, UC Functions, Vector Search, MCP Services, Tables, and Lakebase.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-            </div>
-        </a>
-
-        <a href="orchestration-tool-governance.html" class="deck-card">
-            <div class="deck-body">
-                <h3>AI Orchestration &amp; Tool Governance</h3>
-                <p>Agent Bricks orchestration, the three MCP types, service policies for tool-calling agents, and the 2026 build direction: Genie Agents, custom agents on Databricks Apps, and the Supervisor API deprecation.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-            </div>
-        </a>
-    </div>
-
-    <div class="section-label">Cross-Boundary Identity</div>
-
-    <div class="deck-grid">
-        <a href="cross-idp-federation.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Cross-IdP Token Federation</h3>
-                <p>The opinionated external-user path: one shared service principal, an immutable OAuth custom identity claim, and fail-closed Unity Catalog entitlement enforcement.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-            </div>
-        </a>
-
-        <a href="sp-m2m-identity.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Service Principal &amp; M2M Identity Governance</h3>
-                <p>One SP per service, purpose-scoped groups, client-credentials flow, and RLS behavior under M2M.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-            </div>
-        </a>
-
-        <a href="uc-connections.html" class="deck-card">
-            <div class="deck-body">
-                <h3>UC HTTP Connections</h3>
-                <p>Governed access to external services through Unity Catalog connections, without static secrets.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-            </div>
-        </a>
-    </div>
-
-    <div class="section-label">Data Governance</div>
-
-    <div class="deck-grid">
-        <a href="uc-governance.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Unity Catalog Governance</h3>
-                <p>Row filters, column masks, ABAC, and governed tags as the enforcement layer beneath every access path.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-            </div>
-        </a>
-    </div>
-
-    <div class="section-label">Applied Patterns</div>
-
-    <div class="deck-grid">
-        <a href="agent-cost-governance.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Agent Cost Governance on Unity AI Gateway</h3>
-                <p>Model routing, per-agent rate limits, hard spend caps, guardrails, approval gates, and sandbox isolation, plus which coding-agent runtime to pick: Omnigent or ug.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-                <div class="slide-count">19 slides</div>
-            </div>
-        </a>
-
-        <a href="aibi-dashboard-embedding.html" class="deck-card">
-            <div class="deck-body">
-                <h3>AI/BI Dashboard Embedding Behind a Foreign IdP</h3>
-                <p>Embedding a dashboard in an app whose identity provider differs from the Databricks account's, without a second login.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-                <div class="slide-count">12 slides</div>
-            </div>
-        </a>
-
-        <a href="teams-copilot-genie-obo.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Per-User Identity in Teams &amp; Copilot Studio</h3>
-                <p>Bringing per-user identity into Genie Agents from Microsoft Teams and Copilot Studio while separating warehouse access from end-user data authorization.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-                <div class="slide-count">12 slides</div>
-            </div>
-        </a>
-
-    </div>
-
-    <div class="section-label">Platform &amp; Deployment</div>
-
-    <div class="deck-grid">
-        <a href="https://bhavink.github.io/databricks/presentations/well-architected-agent.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Databricks Well-Architected Agent</h3>
-                <p>Check a workspace on Azure, Google Cloud or AWS against five reference baselines, read the prescription with its evidence, and build new workspaces from tested Terraform. Read-only, deterministic, runs locally or from your AI assistant. Companion to the agent's README and guide.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-            </div>
-        </a>
-    </div>
-
-    <div class="section-label">Technical Deep Dives</div>
-
-    <div class="deck-grid">
-        <a href="identity-audit-architecture.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Databricks Identity &amp; Audit Architecture</h3>
-                <p>Which identity each AI service honors, the three proxy types, confused-deputy prevention, and the chain of custody from human to tool to SQL. Companion to the Service Identity and Audit doc.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-                <div class="slide-count">15 slides</div>
-            </div>
-        </a>
-
-        <a href="federation-deep-dive.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Federation Exchange Deep Dive</h3>
-                <p>The token chain, custom identity claim, Unity Catalog enforcement points, audit correlation, and fail-closed validation. Companion to the canonical external-user authorization reference.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-                <div class="slide-count">19 slides</div>
-            </div>
-        </a>
-
-        <a href="ug-coding-agent-governance.html" class="deck-card">
-            <div class="deck-body">
-                <h3>Governing Coding Agents with ug</h3>
-                <p>Route Claude Code, Codex, and other coding agents through Unity Gateway for identity, governed MCP tools and Skills, usage visibility, and cost control. Companion to the ug quickstart.</p>
-            </div>
-            <div class="deck-meta">
-                <span class="badge badge-tech">Technical</span>
-                <div class="slide-count">11 slides</div>
-            </div>
-        </a>
-    </div>
-
-    <div class="footer">
-        <p>Part of <a href="https://github.com/bhavink/applied-ai-governance">Applied AI Governance</a> &middot; <a href="../GOVERNANCE-FRAMEWORK.md">Governance Framework</a> &middot; <a href="https://github.com/bhavink/applied-ai-governance/blob/main/identity/external-user-authorization.md">External-User Authorization</a></p>
-    </div>
-
+  <footer>
+    <a href="https://github.com/bhavink/applied-ai-governance">Repository</a> &middot;
+    <a href="https://github.com/bhavink/applied-ai-governance/blob/main/PRINCIPLES.md">Principles</a>
+  </footer>
 </div>
 </body>
 </html>

@@ -1,87 +1,52 @@
 # Applied AI Governance
 
-> *The tools will change. The principles won't. Govern the invariants.*
+Field-tested patterns for the three places AI governance breaks in practice:
 
-**[View the rendered site and presentation decks](https://bhavink.github.io/applied-ai-governance/)**. The decks render on the Pages site, so open links there to see the published slides rather than raw HTML.
+- **Whose identity reaches the data** when an agent, an app or a proxy sits in between.
+- **How outside users get in** with their own identity provider and no platform account.
+- **How to run coding agents you don't trust** on real systems without slowing people down.
 
-Your business needs an AI platform where users get governed answers from live data, knowledge workers search across institutional memory, and agents orchestrate complex workflows, all while partners and customers access the same capabilities through their own identity providers without platform accounts. This repository is a gold standard for building and governing that platform on Databricks, with a focus on identity, data governance, tool and API governance, observability, and the agent runtime harness.
+Each pattern has the same shape: the decision, the pattern that works, the traps, how to prove it holds, and what to do when it fails. The examples use Databricks (Unity Catalog, Unity Gateway, Omnigent, Databricks Apps), and the principles carry over to any platform.
 
-**Start here:** [Governance Framework](GOVERNANCE-FRAMEWORK.md) defines the design principles and adaptability model.
+[Rendered site and decks](https://bhavink.github.io/applied-ai-governance/)
 
----
+## Areas
 
-## Core Reference Docs
+| Area | The question | Start with |
+|---|---|---|
+| [Identity for AI](identity/) | Which identity reaches the data, and how do you prove it? | [identity/README.md](identity/README.md), then [apps and proxies](identity/apps-and-proxies.md), [workload identity](identity/workload-identity.md) and [proving who called](identity/proving-who-called.md) |
+| [External users](identity/external-users/) | How do partners and customers use your AI tools with their own sign-in and still get row-level enforcement? | [identity/external-users/README.md](identity/external-users/README.md), with the runnable SQL and exchange script alongside |
+| [Agent runtime](agent-runtime/) | How do you let Claude Code or Codex work on real data when one poisoned input can steer them? | [agent-runtime/README.md](agent-runtime/README.md), then the [threat model](agent-runtime/threat-model.md), [controls](agent-runtime/controls.md), [patterns](agent-runtime/patterns/) and [learnings](agent-runtime/learnings.md) |
 
-| Topic | Path | Contents |
-|-------|------|----------|
-| Identity & Access Control | [identity/](identity/) | AuthN (IdP delegation), AuthZ (OBO, M2M, Federation), the [external-user authorization golden path](identity/external-user-authorization.md), [service identity & audit](identity/service-identity-and-audit.md), [proxy architecture](identity/proxy-architecture.md), and [OAuth scopes](identity/oauth-scopes-reference.md) |
-| Data Governance | [data-governance/](data-governance/) | [Access control patterns](data-governance/access-control-patterns.md): row filters, column masks, ABAC, and claim-based external-user authorization |
-| Tool & API Governance | [tool-governance/](tool-governance/) | [Custom MCP principles](tool-governance/custom-mcp-principles.md) (gateway, scopes over grants, UC connections) and [runtime config patterns](tool-governance/runtime-config-patterns.md) (hot-deployable tool policy) |
-| Observability & Audit | [observability/](observability/) | Platform audit (system.access.audit), application audit patterns, [MLflow tracing](observability/agent-tracing.md), [app observability](observability/app-observability.md), audit correlation |
-| Agent Runtime Harness | [harness/](harness/) | Identity and observability at the agent runtime boundary, [omnigent guardrails demo](harness/omnigent-guardrails-demo/), policy enforcement |
+[PRINCIPLES.md](PRINCIPLES.md) lists the rules that cut across all three, each paired with a check you can run.
 
----
+## Run something
 
-## Quick Start
+| What | Where |
+|---|---|
+| Point Claude Code or Codex at Unity Gateway | [agent-runtime/ug/quickstart.md](agent-runtime/ug/quickstart.md) |
+| Pin every developer to one gateway workspace | [agent-runtime/ug/managed-workspace.md](agent-runtime/ug/managed-workspace.md) |
+| Omnigent policies with a verdict test suite | [agent-runtime/omnigent-demo/](agent-runtime/omnigent-demo/) |
+| External-user row filter, entitlement table and validation | [identity/external-users/](identity/external-users/) |
 
-**Coding agents:** [Getting Started with `ug` (Formerly `ucode`)](tool-governance/ug-quickstart.md) — install, authenticate, and connect your coding agent to Unity Gateway.
+## Traps people hit first
 
-1. [Authentication](identity/authentication.md): AuthN is delegated to IdPs (brief overview + official doc links)
-2. [Authorization](identity/authorization.md): The three token patterns, OAuth scopes, service principals, federation
-3. [Audit & Tracing](observability/agent-tracing.md): Platform audit, MLflow traces, chain of custody for compliance
+| Symptom | Cause | Go to |
+|---|---|---|
+| A custom MCP server or downstream app sees the service principal, not the user | A second proxy replaced the user's token | [Apps and proxies](identity/apps-and-proxies.md) |
+| 403 with "required scopes" | The OAuth app integration is missing a scope. Unity Catalog grants never get a chance to run | [Apps and proxies](identity/apps-and-proxies.md) |
+| A row filter using `current_user()` returns nothing for a federated user | `current_user()` is the shared service principal. Use `current_oauth_custom_identity_claim()` | [External users](identity/external-users/README.md) |
+| The audit log shows the service principal for every external user's query | That is expected. The human is in the claim and the app audit, joined on request ID and time | [Proving who called](identity/proving-who-called.md) |
+| The agent reads a web page, then posts to a shared channel | Outside content steered it, and nothing held the write | [Outside-content hold](agent-runtime/patterns/outside-content-hold.md) |
+| The guard blocked `.env`, but `cat .en'v'` worked | The check matched text, not what the shell actually runs | [Guard parsing](agent-runtime/patterns/guard-parsing.md) |
+| People click "approve" without reading | Every write asked, so the prompts stopped meaning anything | [Write rules as data](agent-runtime/patterns/write-rules-as-data.md) |
 
----
+## Primary sources
 
-## Presentation Library
-
-Browse the full collection of governance talks and reference decks: [Presentations](https://bhavink.github.io/applied-ai-governance/presentations/)
-
----
-
-## Common Questions
-
-**Q: Which authentication pattern should I use?**
-A: See the decision table in [Authorization](identity/authorization.md#choosing-the-right-pattern).
-
-**Q: How do I enforce per-user data access?**
-A: Use OBO tokens to propagate user identity into SQL queries. Unity Catalog row filters and column masks enforce access automatically. See [Row Filters & Column Masks](https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/).
-
-**Q: My custom MCP server always shows the SP identity, not the user. Why?**
-A: This is the two-proxy problem. See [Authorization](identity/authorization.md#the-three-token-patterns).
-
-**Q: How do I give external users governed access to Databricks AI tools?**
-A: Use one shared, least-privileged service principal, place an immutable external subject in its OAuth custom identity claim, and enforce entitlements with Unity Catalog row filters. See [External-User Authorization](identity/external-user-authorization.md).
-
-**Q: My row filter using `current_user()` returns no rows for a federated user. Why?**
-A: `current_user()` correctly returns the shared service principal. External-user policies must use `current_oauth_custom_identity_claim()` with the governed entitlement mapping. See [External-User Authorization](identity/external-user-authorization.md).
-
-**Q: How do I change which role can call which tool without a redeploy?**
-A: Keep the tool-access matrix in a governed, versioned config store the server reads at runtime, not in code. See [Runtime Config Patterns](tool-governance/runtime-config-patterns.md).
-
-**Q: My host app's IdP is different from the Databricks account's IdP. How do I embed a dashboard without a second login?**
-A: Use Embedding for External Users (SP-based token mint), not Basic Embedding. Migrating the account's IdP (Automatic Identity Management) does not solve this for external viewers. See [AI/BI Dashboard Embedding](https://bhavink.github.io/applied-ai-governance/presentations/aibi-dashboard-embedding.html).
-
-**Q: How do I govern which identities can call external services?**
-A: Use UC HTTP Connections with GRANT/REVOKE USE CONNECTION. This enforces the governance decision at the SQL engine, preventing confused deputy attacks. See [UC HTTP Connections](https://docs.databricks.com/aws/en/query-federation/http).
-
-**Q: Can an agent or app access a user's personal Google Drive or Gmail?**
-A: Yes, using OAuth U2M Per User connections. Each user authenticates separately. See [OAuth U2M](https://docs.databricks.com/aws/en/dev-tools/auth/oauth-u2m).
-
----
-
-## Related Databricks Documentation
-
-Everything in this repository is grounded in public Databricks documentation. The primary sources are collected here; individual docs link to the specific pages they draw on.
-
-- [Unified client authentication](https://docs.databricks.com/aws/en/dev-tools/auth/unified-auth)
-- [OAuth U2M](https://docs.databricks.com/aws/en/dev-tools/auth/oauth-u2m) | [OAuth M2M](https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m)
-- [Databricks Apps](https://docs.databricks.com/en/dev-tools/databricks-apps/index.html) | [App authentication](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth) | [App resources](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/resources)
-- [Agent Framework](https://docs.databricks.com/aws/en/generative-ai/agent-framework/author-agent) | [Agent authentication](https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-authentication)
-- [Unity Catalog](https://docs.databricks.com/en/data-governance/unity-catalog/index.html) | [Access Control](https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control) | [Row Filters & Column Masks](https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/) | [ABAC tutorial](https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/tutorial)
-- [UC HTTP Connections](https://docs.databricks.com/aws/en/query-federation/http)
-- [Genie Agent](https://docs.databricks.com/aws/en/genie/)
-- [Security overview](https://docs.databricks.com/aws/en/security/)
-
----
-
-*Last updated: 2026-09-16*
+- [Databricks authentication](https://docs.databricks.com/aws/en/dev-tools/auth/) and [OAuth token federation](https://docs.databricks.com/aws/en/dev-tools/auth/oauth-federation)
+- [Unity Catalog access control](https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control) and [row filters and column masks](https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/)
+- [Unity Gateway AI governance guide](https://docs.databricks.com/aws/en/ai-gateway/ai-governance)
+- [Omnigent](https://github.com/omnigent-ai/omnigent) and [Omnigent on Databricks](https://docs.databricks.com/aws/en/omnigent/)
+- [Serverless egress control](https://docs.databricks.com/aws/en/security/network/serverless-network-security/network-policies) and [Private Network Gateway](https://www.databricks.com/blog/introducing-private-network-gateway)
+- [Claude Code settings](https://code.claude.com/docs/en/settings) and [sandboxing](https://code.claude.com/docs/en/sandboxing); [Codex security](https://developers.openai.com/codex/security/)
+- [RFC 8693 OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693)

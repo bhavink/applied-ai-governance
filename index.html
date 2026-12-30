@@ -1,190 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Applied AI Governance</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-:root {
-    --bg: #ffffff;
-    --surface: #f8f8f8;
-    --border: #e5e5e5;
-    --ink: #1a1a1a;
-    --muted: #666;
-    --red: #cc3311;
-    --red-bg: rgba(204,51,17,0.06);
-    --font: 'Space Grotesk', system-ui, sans-serif;
-}
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-.container { max-width: 900px; margin: 0 auto; padding: clamp(2rem, 5vw, 4rem); }
-
-h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
-h1 span { color: var(--red); }
-.subtitle { color: var(--muted); font-size: 1.05rem; margin-top: 8px; max-width: 600px; }
-.red-line { width: 60px; height: 3px; background: var(--red); margin: 16px 0 2rem; }
-.tagline { font-size: 0.85rem; color: var(--muted); font-style: italic; margin-top: 4px; }
-
-.section-label {
-    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em;
-    color: var(--red); font-weight: 600; margin-top: 2.5rem; margin-bottom: 12px;
-}
-
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.card {
-    display: block; padding: 20px; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 6px; text-decoration: none; color: var(--ink); transition: border-color 0.2s, box-shadow 0.2s;
-}
-.card:hover { border-color: var(--red); box-shadow: 0 2px 12px rgba(204,51,17,0.08); }
-.card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
-.card p { font-size: 0.82rem; color: var(--muted); }
-.card-featured { border-left: 4px solid var(--red); }
-
-.doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.doc-link {
-    display: block; padding: 10px 14px; font-size: 0.85rem; text-decoration: none;
-    color: var(--ink); background: var(--surface); border: 1px solid var(--border);
-    border-radius: 4px; transition: border-color 0.2s;
-}
-.doc-link:hover { border-color: var(--red); }
-.doc-link small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-
-.footer {
-    margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border);
-    font-size: 0.8rem; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap;
-}
-.footer a { color: var(--red); text-decoration: none; }
-.footer a:hover { text-decoration: underline; }
-
-@media (max-width: 600px) { .doc-grid { grid-template-columns: 1fr; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applied AI Governance</title>
+<meta name="description" content="Field-tested patterns for agent identity, external-user authorization and governed coding-agent runtimes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --white:#ffffff; --ink:#1a1a1a; --muted:#444444; --rule:#d6d6d6; --red:#cc3311; }
+* { margin:0; padding:0; box-sizing:border-box; border-radius:0; }
+body { font-family:'Space Grotesk', system-ui, sans-serif; background:var(--white); color:var(--ink); line-height:1.55; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:960px; margin:0 auto; padding:72px 32px; }
+a { color:var(--ink); }
+h1 { font-size:56px; font-weight:700; letter-spacing:-0.035em; line-height:1.02; }
+h1 .dot { color:var(--red); }
+.lede { font-size:19px; color:var(--muted); margin-top:20px; max-width:680px; }
+.label { font-size:11px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink); margin-top:56px; padding-bottom:10px; border-bottom:1px solid var(--ink); }
+.grid { display:grid; grid-template-columns:repeat(3, 1fr); border-left:1px solid var(--rule); }
+.cell { padding:24px; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); text-decoration:none; color:var(--ink); display:block; }
+.cell:hover h2 { color:var(--red); }
+.cell .q { font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); }
+.cell h2 { font-size:21px; font-weight:700; letter-spacing:-0.01em; margin-top:10px; line-height:1.2; }
+.cell p { font-size:15px; color:var(--muted); margin-top:10px; }
+.links { list-style:none; }
+.links li { display:grid; grid-template-columns:260px 1fr; gap:24px; padding:14px 0; border-bottom:1px solid var(--rule); font-size:15px; }
+.links li span { color:var(--muted); }
+footer { margin-top:64px; padding-top:16px; border-top:1px solid var(--rule); font-size:13px; color:var(--muted); }
+footer a { color:var(--muted); margin-right:16px; }
+@media (max-width:760px) { .grid { grid-template-columns:1fr; } .links li { grid-template-columns:1fr; gap:4px; } h1 { font-size:40px; } }
+</style>
 </head>
 <body>
-<div class="container">
+<div class="wrap">
+  <h1>Applied AI Governance<span class="dot">.</span></h1>
+  <p class="lede">Field-tested patterns for the three places AI governance breaks in practice: whose identity reaches the data, how outside users get in without accounts, and how to run coding agents you do not trust. Each pattern comes with the traps and a way to prove it holds.</p>
 
-    <h1>Applied AI <span>Governance</span></h1>
-    <p class="subtitle">Your business needs an AI platform where users get governed answers from live data, knowledge workers search institutional memory, and agents orchestrate complex workflows, all while partners access the same capabilities through their own identity providers.</p>
-    <p class="tagline">The tools will change. The principles won't. Govern the invariants.</p>
-    <div class="red-line"></div>
+  <div class="label">Areas</div>
+  <div class="grid">
+    <a class="cell" href="https://github.com/bhavink/applied-ai-governance/tree/main/identity">
+      <div class="q">Who is calling</div>
+      <h2>Identity for AI</h2>
+      <p>IdPs, OAuth grants, OBO, M2M and workload federation from first principles, and the delegation chain when an agent is the caller.</p>
+    </a>
+    <a class="cell" href="https://github.com/bhavink/applied-ai-governance/tree/main/identity/external-users">
+      <div class="q">Who gets in</div>
+      <h2>External users</h2>
+      <p>Their IdP, one shared service principal, an immutable custom identity claim, and a deny-by-default row filter. Runnable SQL and a two-user proof.</p>
+    </a>
+    <a class="cell" href="https://github.com/bhavink/applied-ai-governance/tree/main/agent-runtime">
+      <div class="q">What the agent can do</div>
+      <h2>Agent runtime</h2>
+      <p>Harness-native controls, Omnigent policies, Unity Gateway, egress control and Unity Catalog. Threat model, controls, patterns and lessons.</p>
+    </a>
+  </div>
 
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:clamp(1rem,2vw,1.5rem);border-left:4px solid var(--ink);margin-bottom:2rem">
-        <p style="font-size:0.88rem;line-height:1.7">This repository is a gold standard for identity, data governance, tool and API governance, observability, and agent runtime governance on Databricks. Reference documentation covers authentication, authorization, federation, fine-grained access control, custom MCP and tool policy, audit, and the policy-guardrail harness. The presentation library covers IAM, AI Gateway, cost control, UC governance, and cross-IdP federation.</p>
-    </div>
+  <div class="label">Start here</div>
+  <ul class="links">
+    <li><a href="https://github.com/bhavink/applied-ai-governance/blob/main/PRINCIPLES.md">Principles</a><span>The rules that change a design decision, each with its proof</span></li>
+    <li><a href="https://github.com/bhavink/applied-ai-governance/blob/main/agent-runtime/ug/quickstart.md">Coding agents through Unity Gateway</a><span>Install ug, sign in, launch Claude Code or Codex, pin the workspace</span></li>
+    <li><a href="https://github.com/bhavink/applied-ai-governance/tree/main/agent-runtime/omnigent-demo">Omnigent policy demo</a><span>Runnable policies with a verdict test suite</span></li>
+    <li><a href="presentations/">Presentations</a><span>One deck per area</span></li>
+  </ul>
 
-    <div class="section-label">Presentations</div>
-    <div class="cards">
-        <a href="presentations/ai-governance-complete.html" class="card card-featured">
-            <h3>AI Governance — Complete Picture</h3>
-            <p>Entry point: the overall governance model, with links to every deeper deck below.</p>
-        </a>
-        <a href="presentations/identity-auth-foundations.html" class="card">
-            <h3>Identity & Auth Foundations</h3>
-            <p>One IdP layer, U2M/OBO/M2M token paths, auth vs authz, decision guide.</p>
-        </a>
-        <a href="presentations/authorization-by-resource.html" class="card">
-            <h3>Authorization by Resource Type</h3>
-            <p>Auth mechanics per resource: serving endpoints, Genie Agents, Vector Search, UC Functions, Lakebase.</p>
-        </a>
-        <a href="presentations/cross-idp-federation.html" class="card">
-            <h3>Cross-IdP Federation</h3>
-            <p>External IdP exchange, shared service principal, OAuth custom identity claims, and Unity Catalog entitlement enforcement.</p>
-        </a>
-        <a href="presentations/uc-governance.html" class="card">
-            <h3>UC Governance</h3>
-            <p>Four-layer access control, row filters, column masks, ABAC.</p>
-        </a>
-        <a href="presentations/orchestration-tool-governance.html" class="card">
-            <h3>Orchestration & Tool Governance</h3>
-            <p>Agent Bricks, MCP tool governance, agent auth methods, UC Connections as the governance primitive.</p>
-        </a>
-        <a href="presentations/unity-ai-gateway.html" class="card">
-            <h3>Unity AI Gateway</h3>
-            <p>Identity, runtime, and observability for LLM/MCP/API traffic. Includes Databricks vs. external gateway vs. UC-native controls.</p>
-        </a>
-    </div>
-    <p style="margin-top:12px"><a href="presentations/" style="color:var(--red);font-size:0.85rem;text-decoration:none">View all decks &rarr;</a></p>
-
-    <div class="section-label">Documentation</div>
-    <div class="doc-grid">
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/GOVERNANCE-FRAMEWORK.md" class="doc-link">
-            Governance Framework
-            <small>Design principles, adaptability model, invariants</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/identity/authentication.md" class="doc-link">
-            Authentication (AuthN)
-            <small>IdP delegation, unified client auth, cloud differences</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/identity/authorization.md" class="doc-link">
-            Authorization (AuthZ)
-            <small>OBO, M2M, Federation, OAuth scopes, service principals</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/identity/external-user-authorization.md" class="doc-link">
-            External-User Authorization
-            <small>Canonical shared-SP, custom-claim, Unity Catalog entitlement pattern</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/identity/federation.md" class="doc-link">
-            Federation Exchange
-            <small>External IdP exchange, shared service principal, claim-based UC authorization</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/identity/federation-implementation-blueprint.md" class="doc-link">
-            Federation Blueprint
-            <small>Prerequisites, 7-step flow, IdP reference, error catalog</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/identity/federation-production.md" class="doc-link">
-            Production Federation Guide
-            <small>Three identity paths, decision matrix, token lifecycle at scale, hardening</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/identity/service-identity-and-audit.md" class="doc-link">
-            Service Identity & Audit
-            <small>Which identity each AI service honors, proxy types, confused-deputy prevention</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/data-governance/access-control-patterns.md" class="doc-link">
-            Access Control Patterns
-            <small>Row filters, column masks, ABAC, and claim-based external-user enforcement</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/tool-governance/custom-mcp-principles.md" class="doc-link">
-            Custom MCP Principles
-            <small>MCP as gateway, scopes over grants, UC connections, trace/audit</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/tool-governance/ug-quickstart.md" class="doc-link">
-            Getting Started with ug (Formerly ucode)
-            <small>Install, sign in, launch a coding agent, understand Unity Gateway</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/tool-governance/runtime-config-patterns.md" class="doc-link">
-            Runtime Config Patterns
-            <small>Hot-deployable, versioned tool-access policy decoupled from code</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/observability/agent-tracing.md" class="doc-link">
-            Agent Tracing & MLflow
-            <small>Trace instrumentation, observability patterns, debugging</small>
-        </a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/observability/audit-reference.md" class="doc-link">
-            Audit Reference
-            <small>System tables, access logs, compliance forensics</small>
-        </a>
-    </div>
-
-    <div class="section-label">Databricks Documentation</div>
-    <div class="doc-grid">
-        <a href="https://docs.databricks.com/aws/en/dev-tools/auth/unified-auth" class="doc-link">Unified Client Auth</a>
-        <a href="https://docs.databricks.com/aws/en/dev-tools/auth/oauth-u2m" class="doc-link">OAuth U2M</a>
-        <a href="https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m" class="doc-link">OAuth M2M</a>
-        <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth" class="doc-link">Databricks Apps Auth</a>
-        <a href="https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-authentication" class="doc-link">Agent Authentication</a>
-        <a href="https://docs.databricks.com/en/data-governance/unity-catalog/index.html" class="doc-link">Unity Catalog</a>
-        <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/tutorial" class="doc-link">ABAC Tutorial</a>
-        <a href="https://docs.databricks.com/aws/en/security/" class="doc-link">Security Overview</a>
-    </div>
-
-    <div class="footer">
-        <a href="https://bhavink.github.io/">Bhavin Kukadia</a>
-        <a href="https://github.com/bhavink/applied-ai-governance">GitHub</a>
-        <a href="presentations/">All Presentations</a>
-        <a href="https://github.com/bhavink/applied-ai-governance/blob/main/GOVERNANCE-FRAMEWORK.md">Governance Framework</a>
-    </div>
-
+  <footer>
+    <a href="https://bhavink.github.io/">Bhavin Kukadia</a>
+    <a href="https://github.com/bhavink/applied-ai-governance">GitHub</a>
+  </footer>
 </div>
 </body>
 </html>
